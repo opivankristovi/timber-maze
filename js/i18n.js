@@ -55,6 +55,8 @@
       inertiaDesc: 'Knikker reageert op zijwaartse schokken & tikjes',
       rotationName: 'Draaikrachten',
       rotationDesc: 'Coriolis- & centrifugaalkracht bij draaien van bord',
+      jumpName: 'Springen bij schudden',
+      jumpDesc: 'Schud hard om de knikker te laten springen (spatie / dubbeltik)',
       guideName: 'Gezeefdrukte gidslijn',
       guideDesc: 'Klassieke stippellijn van Start naar Doel',
       soundName: 'Hout- & koper-audio',
@@ -68,7 +70,7 @@
       toastSensorsCalibrated: 'Sensoren actief — houding gekalibreerd',
       toastHttpsNeeded: 'HTTPS vereist voor IMU — tik & toetsen actief',
       toastPermissionDenied: 'Sensortoegang geweigerd — tik & toetsen actief',
-      toastFallbackHint: 'Sleep het bord of gebruik pijl-/WASD-toetsen',
+      toastFallbackHint: 'Sleep het bord of gebruik pijl-/WASD-toetsen (spatie = springen)',
       toastCalibratedZero: 'Nulpunt gekalibreerd op huidige hoek',
       toastBoardLeveled: 'Bord waterpas gezet',
       toastRestarted: 'Herstart',
@@ -126,6 +128,8 @@
       inertiaDesc: 'Marble reacts to lateral phone shakes & nudges',
       rotationName: 'Rotational Twist Forces',
       rotationDesc: 'Coriolis & centrifugal effect when twisting board',
+      jumpName: 'Shake to Jump',
+      jumpDesc: 'Shake hard to make the marble jump (Space / double-tap)',
       guideName: 'Silk-Screen Guide Line',
       guideDesc: 'Classic dashed ink route from Start to Goal',
       soundName: 'Wood & Brass Audio',
@@ -139,7 +143,7 @@
       toastSensorsCalibrated: 'Sensors active — posture calibrated',
       toastHttpsNeeded: 'HTTPS needed for IMU — using Touch/Keys',
       toastPermissionDenied: 'Motion permission denied — using Touch/Keys',
-      toastFallbackHint: 'Drag board or use Arrow/WASD keys',
+      toastFallbackHint: 'Drag board or use Arrow/WASD keys (Space = jump)',
       toastCalibratedZero: 'Zero calibrated to current angle',
       toastBoardLeveled: 'Board leveled',
       toastRestarted: 'Restarted',
@@ -156,14 +160,20 @@
       2: 'Gespleten Hout',
       3: 'Schuine Nerf',
       4: 'Tweelingbruggen',
-      5: 'Meesterkluis'
+      5: 'Meesterkluis',
+      6: 'Spiraalwerk',
+      7: 'Flipperbos',
+      8: 'Springgalerij'
     },
     en: {
       1: 'The Workshop',
       2: 'Split Timber',
       3: 'Angled Grain',
       4: 'Twin Bridges',
-      5: "Master's Vault"
+      5: "Master's Vault",
+      6: 'Spiral Workshop',
+      7: 'Pinball Grove',
+      8: 'Jump Gallery'
     }
   };
 

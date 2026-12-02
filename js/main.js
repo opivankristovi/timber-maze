@@ -37,6 +37,7 @@
         sensitivity: 1.0,
         enableInertia: true,
         enableRotation: true,
+        enableJump: true,
         showGuide: true,
         sound: true,
         haptics: true
@@ -117,6 +118,7 @@
       sensitivityVal: $('sensitivityVal'),
       optInertia: $('optInertia'),
       optRotation: $('optRotation'),
+      optJump: $('optJump'),
       optGuide: $('optGuide'),
       optSound: $('optSound'),
       optHaptics: $('optHaptics')
@@ -260,6 +262,11 @@
       self._persist();
     });
 
+    this.els.optJump.addEventListener('change', function (e) {
+      self.settings.enableJump = !!e.target.checked;
+      self._persist();
+    });
+
     this.els.optGuide.addEventListener('change', function (e) {
       self.settings.showGuide = !!e.target.checked;
       self._persist();
@@ -322,6 +329,7 @@
     this.els.sensitivityVal.textContent = this.settings.sensitivity.toFixed(2).replace(/0$/, '') + 'x';
     this.els.optInertia.checked = this.settings.enableInertia;
     this.els.optRotation.checked = this.settings.enableRotation;
+    this.els.optJump.checked = this.settings.enableJump;
     this.els.optGuide.checked = this.settings.showGuide;
     this.els.optSound.checked = this.settings.sound;
     this.els.optHaptics.checked = this.settings.haptics;
@@ -405,7 +413,8 @@
       var events = this.physics.step(dt, forces, {
         sensitivity: this.settings.sensitivity,
         enableInertia: this.settings.enableInertia,
-        enableRotation: this.settings.enableRotation
+        enableRotation: this.settings.enableRotation,
+        enableJump: this.settings.enableJump
       });
 
       this._handleEvents(events);
@@ -464,6 +473,15 @@
         this.knocks += 1;
         this.audio.playBumperHit(ev.speed);
         this.renderer.spawnSparks(ev.x, ev.y, ev.speed, true);
+      } else if (ev.type === 'jump') {
+        this.audio.playJump(ev.strength);
+      } else if (ev.type === 'land') {
+        this.audio.playLand(ev.speed);
+        if (ev.speed > 0.2) {
+          var mmX = this.physics.marble.x;
+          var mmY = this.physics.marble.y;
+          this.renderer.spawnSparks(mmX, mmY, ev.speed * 1.4, false);
+        }
       } else if (ev.type === 'rim_save') {
         this.rimSaves += 1;
       } else if (ev.type === 'hole_drop') {

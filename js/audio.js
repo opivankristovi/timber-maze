@@ -162,6 +162,51 @@
     osc.stop(t + 0.32);
   };
 
+  AudioEngine.prototype.playJump = function (strength) {
+    var intensity = Math.min(1, Math.max(0.25, (strength || 0.25) / 0.38));
+    this.vibrate(Math.round(10 + intensity * 12));
+    if (this.muted || !this.ctx) return;
+    var t = this.ctx.currentTime;
+
+    var osc = this.ctx.createOscillator();
+    var gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(300, t);
+    osc.frequency.exponentialRampToValueAtTime(600, t + 0.058);
+
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.14 * intensity, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.062);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.065);
+  };
+
+  AudioEngine.prototype.playLand = function (speed) {
+    var intensity = Math.min(1, Math.max(0.1, (speed || 0.1) / 0.45));
+    this.vibrate(Math.round(8 + intensity * 14));
+    if (this.muted || !this.ctx) return;
+    var t = this.ctx.currentTime;
+
+    var osc = this.ctx.createOscillator();
+    var gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    var baseFreq = 120 + Math.random() * 60;
+    osc.frequency.setValueAtTime(baseFreq, t);
+    osc.frequency.exponentialRampToValueAtTime(68, t + 0.08);
+
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.22 * intensity, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.095);
+  };
+
   AudioEngine.prototype.playGoalWin = function () {
     this.vibrate([18, 25, 18, 25, 40]);
     if (this.muted || !this.ctx) return;

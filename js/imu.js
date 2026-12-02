@@ -66,6 +66,8 @@
     this.pointerLastT = 0;
     this.impulseAx = 0;
     this.impulseAy = 0;
+    this.jumpImpulse = 0;
+    this.lastTapMs = 0;
 
     this._onOrientation = this._handleOrientation.bind(this);
     this._onMotion = this._handleMotion.bind(this);
@@ -141,6 +143,13 @@
     if (!canvas) return;
 
     canvas.addEventListener('pointerdown', function (e) {
+      var nowTap = performance.now();
+      if (nowTap - self.lastTapMs < 300) {
+        self.jumpImpulse = 0.32;
+        self.lastTapMs = 0;
+      } else {
+        self.lastTapMs = nowTap;
+      }
       self.pointerActive = true;
       self.pointerOriginX = e.clientX;
       self.pointerOriginY = e.clientY;
@@ -185,9 +194,9 @@
     var code = e.code || e.key;
     this.keys[code] = true;
 
-    // Shift + Arrow/WASD or Space triggers a sharp physical board nudge impulse
+    // Space triggers a jump; Shift + Arrow/WASD triggers a sharp physical board nudge impulse
     if (code === 'Space') {
-      this.impulseAy = -9.5;
+      this.jumpImpulse = 0.32;
     } else if (e.shiftKey) {
       if (code === 'ArrowLeft' || code === 'KeyA') this.impulseAx = 9.0;
       if (code === 'ArrowRight' || code === 'KeyD') this.impulseAx = -9.0;
@@ -340,6 +349,9 @@
     var gy = GRAVITY * Math.sin(tiltY);
     var gz = GRAVITY * Math.cos(tiltX) * Math.cos(tiltY);
 
+    var jumpImp = this.jumpImpulse;
+    this.jumpImpulse = 0;
+
     return {
       tiltX: tiltX,
       tiltY: tiltY,
@@ -350,6 +362,7 @@
       ay: ay,
       az: az,
       omegaZ: omegaZ,
+      jumpImpulse: jumpImp,
       source: this.imuActive ? 'imu' : 'fallback'
     };
   };
