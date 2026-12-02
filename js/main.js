@@ -33,6 +33,7 @@
     this.bestTimes = saved.bestTimes || {};
     this.settings = Object.assign(
       {
+        lang: Labyrinth.I18n.DEFAULT_LANG,
         sensitivity: 1.0,
         enableInertia: true,
         enableRotation: true,
@@ -49,6 +50,7 @@
     this.attempts = 1;
     this.rimSaves = 0;
     this.knocks = 0;
+    this.lastWinIsNewBest = false;
     this.lastFrameMs = 0;
     this.toastTimer = null;
     this.wakeLock = null;
@@ -62,6 +64,7 @@
     this._bindDOM();
     this._syncSettingsUI();
     this._loadLevel(0, false);
+    this._applyLanguage();
     this._resizeBoard();
 
     var self = this;
@@ -74,6 +77,10 @@
       self._loop(ts);
     });
   }
+
+  App.prototype.t = function (key, params) {
+    return Labyrinth.I18n.t(this.settings.lang, key, params);
+  };
 
   App.prototype._bindDOM = function () {
     var self = this;
@@ -105,6 +112,7 @@
       settingsOverlay: $('settingsOverlay'),
       iconSoundOn: $('iconSoundOn'),
       iconSoundOff: $('iconSoundOff'),
+      optLanguage: $('optLanguage'),
       optSensitivity: $('optSensitivity'),
       sensitivityVal: $('sensitivityVal'),
       optInertia: $('optInertia'),
@@ -130,13 +138,13 @@
         if (res.ok) {
           setTimeout(function () {
             if (self.imu.calibrateZero()) {
-              self.showToast('Sensors active — posture calibrated');
+              self.showToast(self.t('toastSensorsCalibrated'));
             }
           }, 180);
         } else if (res.reason === 'insecure') {
-          self.showToast('HTTPS needed for IMU — using Touch/Keys');
+          self.showToast(self.t('toastHttpsNeeded'));
         } else {
-          self.showToast('Motion permission denied — using Touch/Keys');
+          self.showToast(self.t('toastPermissionDenied'));
         }
       });
     });
@@ -145,7 +153,7 @@
       self.audio.unlock();
       self.els.welcomeOverlay.classList.add('hidden');
       self.gameState = 'playing';
-      self.showToast('Drag board or use Arrow/WASD keys');
+      self.showToast(self.t('toastFallbackHint'));
     });
 
     $('btnPrevLevel').addEventListener('click', function () {
@@ -161,9 +169,9 @@
     $('btnCalibrate').addEventListener('click', function () {
       self.audio.unlock();
       if (self.imu.calibrateZero()) {
-        self.showToast('Zero calibrated to current angle');
+        self.showToast(self.t('toastCalibratedZero'));
       } else {
-        self.showToast('Board leveled');
+        self.showToast(self.t('toastBoardLeveled'));
       }
     });
 
@@ -177,7 +185,7 @@
     $('btnRestart').addEventListener('click', function () {
       self.audio.unlock();
       self._loadLevel(self.levelIndex, true);
-      self.showToast('Restarted');
+      self.showToast(self.t('toastRestarted'));
     });
 
     $('btnSettings').addEventListener('click', function () {
@@ -191,12 +199,12 @@
 
     $('btnSettingsCalibrate').addEventListener('click', function () {
       self.imu.calibrateZero();
-      self.showToast('Zero calibrated to current angle');
+      self.showToast(self.t('toastCalibratedZero'));
     });
 
     $('btnSettingsFlat').addEventListener('click', function () {
       self.imu.resetFlat();
-      self.showToast('Reset to flat posture');
+      self.showToast(self.t('toastResetFlat'));
     });
 
     $('btnWinNext').addEventListener('click', function () {
@@ -218,18 +226,24 @@
       if (!self.imu.imuActive) {
         self.imu.requestPermission().then(function (res) {
           if (res.ok) {
-            self.showToast('Motion sensors enabled');
+            self.showToast(self.t('toastMotionEnabled'));
           } else {
-            self.showToast('Using Touch drag & Arrow/WASD keys');
+            self.showToast(self.t('toastUsingFallback'));
           }
         });
       } else {
         self.imu.calibrateZero();
-        self.showToast('Zero calibrated');
+        self.showToast(self.t('toastCalibratedZero'));
       }
     });
 
     // Settings inputs
+    this.els.optLanguage.addEventListener('change', function (e) {
+      self.settings.lang = e.target.value;
+      self._persist();
+      self._applyLanguage();
+    });
+
     this.els.optSensitivity.addEventListener('input', function (e) {
       self.settings.sensitivity = parseFloat(e.target.value);
       self.els.sensitivityVal.textContent = self.settings.sensitivity.toFixed(2).replace(/0$/, '') + 'x';
@@ -264,7 +278,46 @@
     });
   };
 
+  App.prototype._applyLanguage = function () {
+    var lang = this.settings.lang;
+    var I18n = Labyrinth.I18n;
+    document.documentElement.lang = lang;
+    document.title = I18n.t(lang, 'pageTitle');
+
+    var textEls = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < textEls.length; i++) {
+      var el = textEls[i];
+      el.textContent = I18n.t(lang, el.getAttribute('data-i18n'));
+    }
+
+    var htmlEls = document.querySelectorAll('[data-i18n-html]');
+    for (var j = 0; j < htmlEls.length; j++) {
+      var hEl = htmlEls[j];
+      hEl.innerHTML = I18n.t(lang, hEl.getAttribute('data-i18n-html'));
+    }
+
+    var titleEls = document.querySelectorAll('[data-i18n-title]');
+    for (var k = 0; k < titleEls.length; k++) {
+      var tEl = titleEls[k];
+      tEl.setAttribute('title', I18n.t(lang, tEl.getAttribute('data-i18n-title')));
+    }
+
+    var ariaEls = document.querySelectorAll('[data-i18n-aria]');
+    for (var m = 0; m < ariaEls.length; m++) {
+      var aEl = ariaEls[m];
+      aEl.setAttribute('aria-label', I18n.t(lang, aEl.getAttribute('data-i18n-aria')));
+    }
+
+    if (this.gameState === 'won') {
+      this.els.winBadge.textContent = this.t(this.lastWinIsNewBest ? 'winBadgeNew' : 'winBadgeCleared');
+      this.els.winTitle.textContent = I18n.levelName(lang, this.physics.level);
+    }
+
+    this._updateHUD();
+  };
+
   App.prototype._syncSettingsUI = function () {
+    this.els.optLanguage.value = this.settings.lang;
     this.els.optSensitivity.value = String(this.settings.sensitivity);
     this.els.sensitivityVal.textContent = this.settings.sensitivity.toFixed(2).replace(/0$/, '') + 'x';
     this.els.optInertia.checked = this.settings.enableInertia;
@@ -310,12 +363,12 @@
 
   App.prototype._updateHUD = function () {
     var level = this.physics.level;
-    this.els.levelNumber.textContent = 'LVL ' + level.id;
-    this.els.levelName.textContent = level.name;
+    this.els.levelNumber.textContent = this.t('lvlTag', { n: level.id });
+    this.els.levelName.textContent = Labyrinth.I18n.levelName(this.settings.lang, level);
     this.els.timerValue.textContent = formatTime(this.elapsedSec);
     var best = this.bestTimes[level.id];
     this.els.bestValue.textContent = best !== undefined ? formatTime(best) : '--:--.-';
-    this.els.attemptsBadge.textContent = 'ATTEMPT ' + this.attempts;
+    this.els.attemptsBadge.textContent = this.t('attemptBadge', { n: this.attempts });
   };
 
   App.prototype.showToast = function (msg) {
@@ -366,7 +419,9 @@
 
     this.renderer.updateEffects(dt);
     this.renderer.render(this.physics, forces, {
-      showGuide: this.settings.showGuide
+      showGuide: this.settings.showGuide,
+      startLabel: this.t('boardStart'),
+      goalLabel: this.t('boardGoal')
     });
 
     // Update live readouts
@@ -379,15 +434,15 @@
     this.els.timerValue.textContent = formatTime(this.elapsedSec);
 
     if (this.imu.imuActive) {
-      this.els.modeLabel.textContent = 'IMU Active';
+      this.els.modeLabel.textContent = this.t('modeImu');
       this.els.btnInputMode.classList.add('mode-pill--imu');
       this.els.btnInputMode.classList.remove('mode-pill--warn');
     } else if (!this.imu.isSecure) {
-      this.els.modeLabel.textContent = 'HTTPS for IMU';
+      this.els.modeLabel.textContent = this.t('modeHttps');
       this.els.btnInputMode.classList.remove('mode-pill--imu');
       this.els.btnInputMode.classList.add('mode-pill--warn');
     } else {
-      this.els.modeLabel.textContent = 'Touch & Keys';
+      this.els.modeLabel.textContent = this.t('modeFallback');
       this.els.btnInputMode.classList.remove('mode-pill--imu', 'mode-pill--warn');
     }
 
@@ -416,8 +471,8 @@
       } else if (ev.type === 'fall_complete') {
         this.attempts += 1;
         this.physics.spawnAtStart();
-        this.els.attemptsBadge.textContent = 'ATTEMPT ' + this.attempts;
-        this.showToast('Dropped! Try again');
+        this.els.attemptsBadge.textContent = this.t('attemptBadge', { n: this.attempts });
+        this.showToast(this.t('toastDropped'));
       } else if (ev.type === 'goal_enter') {
         this.audio.playGoalWin();
         this.renderer.triggerGoalRipple();
@@ -432,13 +487,14 @@
     var level = this.physics.level;
     var prevBest = this.bestTimes[level.id];
     var isNewBest = prevBest === undefined || this.elapsedSec < prevBest;
+    this.lastWinIsNewBest = isNewBest;
     if (isNewBest) {
       this.bestTimes[level.id] = this.elapsedSec;
       this._persist();
     }
 
-    this.els.winBadge.textContent = isNewBest ? 'NEW RECORD!' : 'COURSE CLEARED';
-    this.els.winTitle.textContent = level.name;
+    this.els.winBadge.textContent = this.t(isNewBest ? 'winBadgeNew' : 'winBadgeCleared');
+    this.els.winTitle.textContent = Labyrinth.I18n.levelName(this.settings.lang, level);
     this.els.winTime.textContent = formatTime(this.elapsedSec);
     this.els.winBest.textContent = formatTime(this.bestTimes[level.id]);
     this.els.winSaves.textContent = String(this.rimSaves);

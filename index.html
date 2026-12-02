@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Timber Maze" />
-  <title>Timber Maze — Wooden Labyrinth</title>
+  <title>Timber Maze — Houten Doolhof</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -15,42 +15,42 @@
   <div id="app" class="app-shell">
     <!-- Top Walnut & Brass Bezel HUD -->
     <header class="hud-top">
-      <div class="level-pill" aria-label="Level selector">
-        <button id="btnPrevLevel" class="icon-btn icon-btn--sm" title="Previous level" aria-label="Previous level">
+      <div class="level-pill" aria-label="Levelkiezer" data-i18n-aria="levelSelectorAria">
+        <button id="btnPrevLevel" class="icon-btn icon-btn--sm" title="Vorig level" aria-label="Vorig level" data-i18n-title="prevLevel" data-i18n-aria="prevLevel">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <div class="level-meta">
           <span id="levelNumber" class="level-tag">LVL 1</span>
-          <span id="levelName" class="level-name">The Workshop</span>
+          <span id="levelName" class="level-name">De Werkplaats</span>
         </div>
-        <button id="btnNextLevel" class="icon-btn icon-btn--sm" title="Next level" aria-label="Next level">
+        <button id="btnNextLevel" class="icon-btn icon-btn--sm" title="Volgend level" aria-label="Volgend level" data-i18n-title="nextLevel" data-i18n-aria="nextLevel">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
 
       <div class="timer-group">
         <div class="timer-readout">
-          <span class="timer-label">TIME</span>
+          <span class="timer-label" data-i18n="timeLabel">TIJD</span>
           <span id="timerValue" class="timer-value">00:00.0</span>
         </div>
         <div class="timer-readout timer-readout--best">
-          <span class="timer-label">BEST</span>
+          <span class="timer-label" data-i18n="bestLabel">BESTE</span>
           <span id="bestValue" class="timer-value">--:--.-</span>
         </div>
       </div>
 
       <div class="hud-actions">
-        <button id="btnCalibrate" class="icon-btn" title="Calibrate Zero (Tare)" aria-label="Calibrate Zero">
+        <button id="btnCalibrate" class="icon-btn" title="Nulpunt kalibreren (Tarra)" aria-label="Nulpunt kalibreren" data-i18n-title="calibrateTitle" data-i18n-aria="calibrateAria">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2"/></svg>
         </button>
-        <button id="btnMute" class="icon-btn" title="Toggle Audio" aria-label="Toggle Audio">
+        <button id="btnMute" class="icon-btn" title="Geluid aan/uit" aria-label="Geluid aan/uit" data-i18n-title="muteTitle" data-i18n-aria="muteAria">
           <svg id="iconSoundOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
         </button>
-        <button id="btnRestart" class="icon-btn" title="Restart Level" aria-label="Restart Level">
+        <button id="btnRestart" class="icon-btn" title="Level herstarten" aria-label="Level herstarten" data-i18n-title="restartTitle" data-i18n-aria="restartAria">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         </button>
-        <button id="btnSettings" class="icon-btn" title="Settings" aria-label="Settings">
+        <button id="btnSettings" class="icon-btn" title="Instellingen" aria-label="Instellingen" data-i18n-title="settingsTitle" data-i18n-aria="settingsAria">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
@@ -59,7 +59,7 @@
     <!-- Center Stage: Wooden Labyrinth Board -->
     <main class="board-stage">
       <div id="boardWrap" class="board-wrap">
-        <canvas id="gameCanvas" aria-label="Wooden marble labyrinth board"></canvas>
+        <canvas id="gameCanvas" aria-label="Houten knikkerdoolhof" data-i18n-aria="boardAria"></canvas>
         <div id="toastBanner" class="toast-banner" aria-live="polite"></div>
       </div>
     </main>
@@ -67,24 +67,24 @@
     <!-- Bottom Brass Status & Spirit-Level Inclinometer Bar -->
     <footer class="hud-bottom">
       <div class="gauge-cluster">
-        <canvas id="gaugeCanvas" width="44" height="44" aria-label="Inclinometer and G-Force Gauge"></canvas>
+        <canvas id="gaugeCanvas" width="44" height="44" aria-label="Helling- en G-krachtmeter" data-i18n-aria="gaugeAria"></canvas>
         <div class="gauge-readout">
           <div class="gauge-line">
-            <span class="gauge-key">TILT</span>
+            <span class="gauge-key" data-i18n="tiltLabel">HELLING</span>
             <span id="tiltReadout" class="gauge-val">0.0°, 0.0°</span>
           </div>
           <div class="gauge-line">
-            <span class="gauge-key">FORCE</span>
+            <span class="gauge-key" data-i18n="forceLabel">KRACHT</span>
             <span id="forceReadout" class="gauge-val">0.00 G</span>
           </div>
         </div>
       </div>
 
       <div class="status-right">
-        <span id="attemptsBadge" class="attempts-badge">ATTEMPT 1</span>
-        <button id="btnInputMode" class="mode-pill" title="Sensor Status">
+        <span id="attemptsBadge" class="attempts-badge">POGING 1</span>
+        <button id="btnInputMode" class="mode-pill" title="Sensorstatus" data-i18n-title="sensorStatusTitle">
           <span class="mode-dot"></span>
-          <span id="modeLabel">Touch &amp; Keys</span>
+          <span id="modeLabel">Tik &amp; toetsen</span>
         </button>
       </div>
     </footer>
@@ -92,31 +92,31 @@
     <!-- Welcome / Sensor Permission Overlay -->
     <div id="welcomeOverlay" class="overlay-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
       <div class="brass-card">
-        <div class="card-badge">PRECISION LABYRINTH</div>
-        <h1 id="welcomeTitle" class="card-title">Timber Maze</h1>
-        <p class="card-copy">
-          Guide the steel marble through solid birch corridors. Tilt your phone to steer gravity, and flick or nudge it to impart real inertial momentum.
+        <div class="card-badge" data-i18n="welcomeBadge">PRECISIEDOOLHOF</div>
+        <h1 id="welcomeTitle" class="card-title" data-i18n="welcomeTitle">Timber Maze</h1>
+        <p class="card-copy" data-i18n="welcomeCopy">
+          Leid de stalen knikker door massief berkenhouten gangen. Kantel je telefoon voor zwaartekracht, en geef korte tikjes of schudbewegingen voor echte traagheidskracht.
         </p>
         <div class="feature-grid">
           <div class="feature-item">
             <span class="feature-dot feature-dot--gold"></span>
-            <span><strong>Gravity Tilt</strong> — smooth natural-posture calibration</span>
+            <span data-i18n-html="featureTiltHtml"><strong>Kantelzwaartekracht</strong> — kalibreer je natuurlijke houding</span>
           </div>
           <div class="feature-item">
             <span class="feature-dot feature-dot--coral"></span>
-            <span><strong>Linear Inertia</strong> — physical reaction to phone movement</span>
+            <span data-i18n-html="featureInertiaHtml"><strong>Lineaire traagheid</strong> — echte reactie op telefoonbeweging</span>
           </div>
           <div class="feature-item">
             <span class="feature-dot feature-dot--emerald"></span>
-            <span><strong>3D Rim Wells</strong> — feel the lip before you drop</span>
+            <span data-i18n-html="featureRimHtml"><strong>3D-gatranden</strong> — voel de rand voordat je valt</span>
           </div>
         </div>
-        <div id="httpsNotice" class="https-notice hidden">
-          Mobile motion sensors require <strong>HTTPS</strong> (or <code>localhost</code>). You can still play with Touch &amp; Keyboard below.
+        <div id="httpsNotice" class="https-notice hidden" data-i18n-html="httpsNoticeHtml">
+          Bewegingssensoren op mobiel vereisen <strong>HTTPS</strong> (of <code>localhost</code>). Je kunt wel spelen met tikken &amp; toetsenbord.
         </div>
         <div class="card-actions">
-          <button id="btnEnableMotion" class="btn-primary">Enable Motion &amp; Play</button>
-          <button id="btnFallbackPlay" class="btn-secondary">Play with Touch / Keyboard</button>
+          <button id="btnEnableMotion" class="btn-primary" data-i18n="btnEnableMotion">Sensoren inschakelen &amp; spelen</button>
+          <button id="btnFallbackPlay" class="btn-secondary" data-i18n="btnFallbackPlay">Spelen met tik / toetsenbord</button>
         </div>
       </div>
     </div>
@@ -124,29 +124,29 @@
     <!-- Level Complete Overlay -->
     <div id="winOverlay" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
       <div class="brass-card">
-        <div id="winBadge" class="card-badge card-badge--win">COURSE CLEARED</div>
-        <h2 id="winTitle" class="card-title">The Workshop</h2>
+        <div id="winBadge" class="card-badge card-badge--win">LEVEL VOLTOOID</div>
+        <h2 id="winTitle" class="card-title">De Werkplaats</h2>
         <div class="win-stats">
           <div class="stat-box">
-            <span class="stat-label">TIME</span>
+            <span class="stat-label" data-i18n="timeLabel">TIJD</span>
             <span id="winTime" class="stat-value">00:00.0</span>
           </div>
           <div class="stat-box">
-            <span class="stat-label">BEST</span>
+            <span class="stat-label" data-i18n="bestLabel">BESTE</span>
             <span id="winBest" class="stat-value">00:00.0</span>
           </div>
           <div class="stat-box">
-            <span class="stat-label">RIM SAVES</span>
+            <span class="stat-label" data-i18n="winSaves">REDDINGEN</span>
             <span id="winSaves" class="stat-value">0</span>
           </div>
           <div class="stat-box">
-            <span class="stat-label">KNOCKS</span>
+            <span class="stat-label" data-i18n="winKnocks">TIKKEN</span>
             <span id="winKnocks" class="stat-value">0</span>
           </div>
         </div>
         <div class="card-actions">
-          <button id="btnWinNext" class="btn-primary">Next Level</button>
-          <button id="btnWinReplay" class="btn-secondary">Replay</button>
+          <button id="btnWinNext" class="btn-primary" data-i18n="btnWinNext">Volgend level</button>
+          <button id="btnWinReplay" class="btn-secondary" data-i18n="btnWinReplay">Opnieuw spelen</button>
         </div>
       </div>
     </div>
@@ -155,16 +155,27 @@
     <div id="settingsOverlay" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="brass-card brass-card--settings">
         <div class="settings-header">
-          <h2 id="settingsTitle" class="card-title card-title--sm">Board &amp; Sensor Tuning</h2>
-          <button id="btnCloseSettings" class="icon-btn" aria-label="Close settings">
+          <h2 id="settingsTitle" class="card-title card-title--sm" data-i18n="settingsHeader">Bord &amp; sensoren</h2>
+          <button id="btnCloseSettings" class="icon-btn" aria-label="Instellingen sluiten" data-i18n-aria="closeSettingsAria">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
 
         <div class="settings-list">
+          <label class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="langName">Taal</span>
+              <span class="setting-desc" data-i18n="langDesc">Taal van de interface</span>
+            </div>
+            <select id="optLanguage" class="lang-select">
+              <option value="nl" selected>Nederlands</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+
           <label class="setting-row setting-row--slider">
             <div class="setting-info">
-              <span class="setting-name">Tilt Sensitivity</span>
+              <span class="setting-name" data-i18n="sensitivityName">Kantelgevoeligheid</span>
               <span id="sensitivityVal" class="setting-val">1.0x</span>
             </div>
             <input id="optSensitivity" type="range" min="0.6" max="1.6" step="0.05" value="1.0" />
@@ -172,54 +183,55 @@
 
           <label class="setting-row">
             <div class="setting-info">
-              <span class="setting-name">Linear Inertia Forces</span>
-              <span class="setting-desc">Marble reacts to lateral phone shakes &amp; nudges</span>
+              <span class="setting-name" data-i18n="inertiaName">Lineaire traagheid</span>
+              <span class="setting-desc" data-i18n="inertiaDesc">Knikker reageert op zijwaartse schokken &amp; tikjes</span>
             </div>
             <input id="optInertia" type="checkbox" class="toggle" checked />
           </label>
 
           <label class="setting-row">
             <div class="setting-info">
-              <span class="setting-name">Rotational Twist Forces</span>
-              <span class="setting-desc">Coriolis &amp; centrifugal effect when twisting board</span>
+              <span class="setting-name" data-i18n="rotationName">Draaikrachten</span>
+              <span class="setting-desc" data-i18n="rotationDesc">Coriolis- &amp; centrifugaalkracht bij draaien van bord</span>
             </div>
             <input id="optRotation" type="checkbox" class="toggle" checked />
           </label>
 
           <label class="setting-row">
             <div class="setting-info">
-              <span class="setting-name">Silk-Screen Guide Line</span>
-              <span class="setting-desc">Classic dashed ink route from Start to Goal</span>
+              <span class="setting-name" data-i18n="guideName">Gezeefdrukte gidslijn</span>
+              <span class="setting-desc" data-i18n="guideDesc">Klassieke stippellijn van Start naar Doel</span>
             </div>
             <input id="optGuide" type="checkbox" class="toggle" checked />
           </label>
 
           <label class="setting-row">
             <div class="setting-info">
-              <span class="setting-name">Wood &amp; Brass Audio</span>
-              <span class="setting-desc">Procedural rolling resonance &amp; wall knocks</span>
+              <span class="setting-name" data-i18n="soundName">Hout- &amp; koper-audio</span>
+              <span class="setting-desc" data-i18n="soundDesc">Procedureel rolgeluid &amp; wandtikken</span>
             </div>
             <input id="optSound" type="checkbox" class="toggle" checked />
           </label>
 
           <label class="setting-row">
             <div class="setting-info">
-              <span class="setting-name">Haptic Feedback</span>
-              <span class="setting-desc">Subtle vibration on wall knocks &amp; drops</span>
+              <span class="setting-name" data-i18n="hapticsName">Haptische feedback</span>
+              <span class="setting-desc" data-i18n="hapticsDesc">Subtiele trilling bij botsingen &amp; vallen</span>
             </div>
             <input id="optHaptics" type="checkbox" class="toggle" checked />
           </label>
         </div>
 
         <div class="card-actions card-actions--row">
-          <button id="btnSettingsCalibrate" class="btn-secondary">Recalibrate Zero</button>
-          <button id="btnSettingsFlat" class="btn-secondary">Reset Flat Posture</button>
+          <button id="btnSettingsCalibrate" class="btn-secondary" data-i18n="btnSettingsCalibrate">Nulpunt kalibreren</button>
+          <button id="btnSettingsFlat" class="btn-secondary" data-i18n="btnSettingsFlat">Vlakke stand herstellen</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Scripts in strict dependency order -->
+  <script src="js/i18n.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/imu.js"></script>

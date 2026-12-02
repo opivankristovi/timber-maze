@@ -119,8 +119,10 @@
     }
   };
 
-  BoardRenderer.prototype._ensureStaticCache = function (level, showGuide) {
-    var key = level.id + '_' + this.canvas.width + '_' + this.canvas.height + '_' + (showGuide ? '1' : '0');
+  BoardRenderer.prototype._ensureStaticCache = function (level, showGuide, startLabel, goalLabel) {
+    var sLbl = startLabel || 'START';
+    var gLbl = goalLabel || 'DOEL';
+    var key = level.id + '_' + this.canvas.width + '_' + this.canvas.height + '_' + (showGuide ? '1' : '0') + '_' + sLbl + '_' + gLbl;
     if (this.cachedKey === key) return;
     this.cachedKey = key;
 
@@ -257,7 +259,7 @@
     c.font = 'bold ' + Math.max(7, Math.round(5.8 * s)) + 'px sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('START', sx, sy + 16 * s);
+    c.fillText(sLbl, sx, sy + 16 * s);
 
     // 5. Countersunk beveled wooden holes
     for (var i = 0; i < level.holes.length; i++) {
@@ -321,7 +323,7 @@
     c.font = 'bold ' + Math.max(7, Math.round(5.8 * s)) + 'px sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('GOAL', gxPos, gyPos - gr * 1.65);
+    c.fillText(gLbl, gxPos, gyPos - gr * 1.65);
 
     // 7. Static wall base AO
     c.lineCap = 'round';
@@ -343,7 +345,9 @@
   BoardRenderer.prototype.render = function (physics, forces, options) {
     var level = physics.level;
     var showGuide = options && options.showGuide !== undefined ? options.showGuide : true;
-    this._ensureStaticCache(level, showGuide);
+    var startLabel = (options && options.startLabel) || 'START';
+    var goalLabel = (options && options.goalLabel) || 'DOEL';
+    this._ensureStaticCache(level, showGuide, startLabel, goalLabel);
 
     var ctx = this.ctx;
     var s = this.scale;
