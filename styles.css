@@ -262,7 +262,8 @@ html, body {
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--brass);
-  width: 34px;
+  min-width: 44px;
+  width: auto;
 }
 
 .gauge-val {
@@ -555,6 +556,18 @@ html, body {
 input[type="range"] {
   width: 100%;
   accent-color: var(--brass);
+}
+
+.lang-select {
+  background: rgba(20, 11, 6, 0.85);
+  color: var(--ivory);
+  border: 1px solid rgba(212, 168, 83, 0.38);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
 }
 
 .toggle {

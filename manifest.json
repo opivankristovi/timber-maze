@@ -1,7 +1,7 @@
 {
-  "name": "Timber Maze — Wooden Labyrinth",
+  "name": "Timber Maze — Houten Doolhof",
   "short_name": "Timber Maze",
-  "description": "Tactile wooden marble labyrinth powered by your smartphone's IMU tilt, linear inertia, and rotational physics.",
+  "description": "Tactiel houten knikkerdoolhof aangestuurd door de IMU-kanteling, lineaire traagheid en draaikrachten van je smartphone.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
