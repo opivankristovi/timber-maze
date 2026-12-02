@@ -13,6 +13,11 @@
   var VISCOUS_DRAG = 0.18;
   var WALL_RESTITUTION = 0.36;
   var MAX_INERTIA = 25;
+  var JUMP_THRESHOLD = 13;
+  var JUMP_GAIN = 0.03;
+  var MAX_JUMP_VZ = 0.38;
+  var LAND_RESTITUTION = 0.42;
+  var LAND_SETTLE_VZ = 0.05;
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
@@ -123,7 +128,8 @@
       quat: quatIdentity(),
       state: 'rolling', // 'rolling' | 'falling' | 'goal'
       captureHole: null,
-      captureTimer: 0
+      captureTimer: 0,
+      jumpCooldown: 0
     };
   };
 
@@ -138,16 +144,17 @@
     var sensitivity = opts.sensitivity !== undefined ? opts.sensitivity : 1.0;
     var enableInertia = opts.enableInertia !== undefined ? opts.enableInertia : true;
     var enableRotation = opts.enableRotation !== undefined ? opts.enableRotation : true;
+    var enableJump = opts.enableJump !== undefined ? opts.enableJump : true;
 
     while (this.accumulator >= FIXED_DT) {
-      this._substep(FIXED_DT, inputForces, sensitivity, enableInertia, enableRotation, events);
+      this._substep(FIXED_DT, inputForces, sensitivity, enableInertia, enableRotation, enableJump, events);
       this.accumulator -= FIXED_DT;
     }
 
     return events;
   };
 
-  PhysicsEngine.prototype._substep = function (dt, forces, sensitivity, enableInertia, enableRotation, events) {
+  PhysicsEngine.prototype._substep = function (dt, forces, sensitivity, enableInertia, enableRotation, enableJump, events) {
     var m = this.marble;
     var R = this.marbleR;
 
@@ -217,110 +224,140 @@
     var ax = ROLLING_FACTOR * driveX;
     var ay = ROLLING_FACTOR * driveY;
 
-    // 4. 3D Hole-Rim Gravity Well & Drop Detection
+    // 4. 3D Hole-Rim Gravity Well & Drop Detection (skipped while airborne)
+    m.jumpCooldown = Math.max(0, (m.jumpCooldown || 0) - dt);
     var minDip = 0;
     var insideAnyTrap = false;
+    var isAirborne = m.z > 0.0005;
 
-    for (var i = 0; i < this.holesM.length; i++) {
-      var hole = this.holesM[i];
-      var dx = hole.x - m.x;
-      var dy = hole.y - m.y;
-      var d = Math.hypot(dx, dy);
+    if (!isAirborne) {
+      for (var i = 0; i < this.holesM.length; i++) {
+        var hole = this.holesM[i];
+        var dx = hole.x - m.x;
+        var dy = hole.y - m.y;
+        var d = Math.hypot(dx, dy);
 
-      if (d < hole.r) {
-        insideAnyTrap = true;
-        var u = hole.r - d;
-        var underRoot = Math.max(0, R * R - u * u);
-        var dip = R - Math.sqrt(underRoot);
-        if (-dip < minDip) minDip = -dip;
+        if (d < hole.r) {
+          insideAnyTrap = true;
+          var u = hole.r - d;
+          var underRoot = Math.max(0, R * R - u * u);
+          var dip = R - Math.sqrt(underRoot);
+          if (-dip < minDip) minDip = -dip;
 
-        if (d < hole.r - 0.48 * R || u >= 0.72 * R) {
-          m.state = 'falling';
-          m.captureHole = hole;
+          if (d < hole.r - 0.48 * R || u >= 0.72 * R) {
+            m.state = 'falling';
+            m.captureHole = hole;
+            m.captureTimer = 0;
+            m.vz = -0.06;
+            events.push({ type: 'hole_drop', hole: hole });
+            return;
+          }
+
+          if (d < hole.r * 0.92) {
+            this.rimSavedIds[hole.id] = true;
+          }
+
+          if (d > 1e-6) {
+            var slopeDen = Math.max(0.002, Math.sqrt(underRoot));
+            var aRim = clamp(ROLLING_FACTOR * GRAVITY * (u / slopeDen), 0, 22);
+            ax += aRim * (dx / d);
+            ay += aRim * (dy / d);
+          }
+        } else if (this.rimSavedIds[hole.id] && d > hole.r * 1.08) {
+          delete this.rimSavedIds[hole.id];
+          events.push({ type: 'rim_save', hole: hole });
+        }
+      }
+
+      // Goal hole rim check
+      var gDx = this.goalM.x - m.x;
+      var gDy = this.goalM.y - m.y;
+      var gDist = Math.hypot(gDx, gDy);
+      if (gDist < this.goalM.r) {
+        var gU = this.goalM.r - gDist;
+        var gRoot = Math.max(0, R * R - gU * gU);
+        var gDip = R - Math.sqrt(gRoot);
+        if (-gDip < minDip) minDip = -gDip;
+
+        if (gDist < this.goalM.r - 0.45 * R || gU >= 0.68 * R) {
+          m.state = 'goal';
+          m.captureHole = this.goalM;
           m.captureTimer = 0;
-          m.vz = -0.06;
-          events.push({ type: 'hole_drop', hole: hole });
+          m.vz = -0.05;
+          events.push({ type: 'goal_enter', hole: this.goalM });
           return;
         }
 
-        if (d < hole.r * 0.92) {
-          this.rimSavedIds[hole.id] = true;
+        if (gDist > 1e-6) {
+          var gDen = Math.max(0.002, Math.sqrt(gRoot));
+          var gRim = clamp(ROLLING_FACTOR * GRAVITY * (gU / gDen), 0, 22);
+          ax += gRim * (gDx / gDist);
+          ay += gRim * (gDy / gDist);
         }
-
-        if (d > 1e-6) {
-          var slopeDen = Math.max(0.002, Math.sqrt(underRoot));
-          var aRim = clamp(ROLLING_FACTOR * GRAVITY * (u / slopeDen), 0, 22);
-          ax += aRim * (dx / d);
-          ay += aRim * (dy / d);
-        }
-      } else if (this.rimSavedIds[hole.id] && d > hole.r * 1.08) {
-        delete this.rimSavedIds[hole.id];
-        events.push({ type: 'rim_save', hole: hole });
       }
     }
 
-    // Goal hole rim check
-    var gDx = this.goalM.x - m.x;
-    var gDy = this.goalM.y - m.y;
-    var gDist = Math.hypot(gDx, gDy);
-    if (gDist < this.goalM.r) {
-      var gU = this.goalM.r - gDist;
-      var gRoot = Math.max(0, R * R - gU * gU);
-      var gDip = R - Math.sqrt(gRoot);
-      if (-gDip < minDip) minDip = -gDip;
-
-      if (gDist < this.goalM.r - 0.45 * R || gU >= 0.68 * R) {
-        m.state = 'goal';
-        m.captureHole = this.goalM;
-        m.captureTimer = 0;
-        m.vz = -0.05;
-        events.push({ type: 'goal_enter', hole: this.goalM });
-        return;
+    // Shake-to-jump / fallback jump impulse
+    var rawShake = Math.hypot(forces.ax || 0, forces.ay || 0, forces.az || 0);
+    if (enableJump && m.z <= 0.0002 && m.vz <= 0 && !insideAnyTrap && m.jumpCooldown <= 0) {
+      var launchVz = 0;
+      if ((forces.jumpImpulse || 0) > 0) {
+        launchVz = Math.min(MAX_JUMP_VZ, forces.jumpImpulse);
+        forces.jumpImpulse = 0;
+      } else if (rawShake > JUMP_THRESHOLD) {
+        launchVz = Math.min(MAX_JUMP_VZ, 0.12 + JUMP_GAIN * (rawShake - JUMP_THRESHOLD));
       }
-
-      if (gDist > 1e-6) {
-        var gDen = Math.max(0.002, Math.sqrt(gRoot));
-        var gRim = clamp(ROLLING_FACTOR * GRAVITY * (gU / gDen), 0, 22);
-        ax += gRim * (gDx / gDist);
-        ay += gRim * (gDy / gDist);
+      if (launchVz > 0) {
+        m.vz = launchVz;
+        m.jumpCooldown = 0.25;
+        events.push({ type: 'jump', strength: launchVz });
       }
     }
 
-    // Subtle vertical normal-force modulation + micro-hop on sharp upward phone flicks
+    // Vertical motion & landing bounce
     var aNormal = Math.max(0, gz + azPhone);
-    if (!insideAnyTrap && gz + azPhone < -0.5 && m.z <= 0) {
-      m.vz = Math.max(m.vz, Math.min(0.18, -(gz + azPhone) * 0.03));
-    }
+    var aNormalBase = Math.max(1, gz);
     if (m.z > 0 || m.vz > 0) {
-      m.vz -= GRAVITY * dt;
+      m.vz -= aNormalBase * dt;
       m.z += m.vz * dt;
-      if (m.z <= minDip) {
-        m.z = minDip;
-        m.vz = 0;
+      if (m.z <= 0) {
+        m.z = 0;
+        if (-m.vz > LAND_SETTLE_VZ) {
+          events.push({ type: 'land', speed: -m.vz });
+          m.vz = -m.vz * LAND_RESTITUTION;
+        } else {
+          m.vz = 0;
+        }
       }
     } else {
       m.z = minDip;
       m.vz = 0;
     }
 
-    // 5. Rolling resistance, static breakaway & viscous drag
-    var speed = Math.hypot(m.vx, m.vy);
-    var driveMag = Math.hypot(driveX, driveY);
-
-    if (speed < 0.004 && driveMag < MU_STATIC * aNormal && !insideAnyTrap) {
-      m.vx = 0;
-      m.vy = 0;
-    } else {
+    // 5. Rolling resistance, static breakaway & viscous drag (skipped while airborne)
+    var airborneNow = m.z > 0.0005 || m.vz > 0;
+    if (airborneNow) {
       m.vx += ax * dt;
       m.vy += ay * dt;
+    } else {
+      var speed = Math.hypot(m.vx, m.vy);
+      var driveMag = Math.hypot(driveX, driveY);
 
-      var postSpeed = Math.hypot(m.vx, m.vy);
-      if (postSpeed > 1e-6) {
-        var decel = (MU_ROLL * aNormal + VISCOUS_DRAG * postSpeed) * dt;
-        var newSpeed = Math.max(0, postSpeed - decel);
-        var ratio = newSpeed / postSpeed;
-        m.vx *= ratio;
-        m.vy *= ratio;
+      if (speed < 0.004 && driveMag < MU_STATIC * aNormal && !insideAnyTrap) {
+        m.vx = 0;
+        m.vy = 0;
+      } else {
+        m.vx += ax * dt;
+        m.vy += ay * dt;
+
+        var postSpeed = Math.hypot(m.vx, m.vy);
+        if (postSpeed > 1e-6) {
+          var decel = (MU_ROLL * aNormal + VISCOUS_DRAG * postSpeed) * dt;
+          var newSpeed = Math.max(0, postSpeed - decel);
+          var ratio = newSpeed / postSpeed;
+          m.vx *= ratio;
+          m.vy *= ratio;
+        }
       }
     }
 

@@ -479,8 +479,8 @@
     var mr = (physics.marbleR * 1000) * s;
     var zMm = m.z * 1000;
 
-    // Apparent scale shrinks slightly as the marble drops into a hole
-    var depthScale = clamp(1 + zMm * 0.018, 0.42, 1.08);
+    // Apparent scale shrinks as the marble drops into a hole, grows when jumping
+    var depthScale = clamp(1 + zMm * 0.025, 0.42, 1.3);
     var drawR = mr * depthScale;
 
     ctx.save();

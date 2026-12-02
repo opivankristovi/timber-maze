@@ -22,5 +22,6 @@ To test on a physical phone over your local network, expose port `8000` over HTT
 
 ## Desktop / Fallback Controls
 
-- **Pointer / Touch Drag**: Drag on the board to tilt it; quick flicks inject transient linear inertia.
-- **Keyboard**: `Arrow` keys or `WASD` to tilt; `Shift + Arrow/WASD` or `Space` to apply a physical board nudge impulse.
+- **Pointer / Touch Drag**: Drag on the board to tilt it; quick flicks inject transient linear inertia; **double-tap** to make the marble jump.
+- **Keyboard**: `Arrow` keys or `WASD` to tilt; `Shift + Arrow/WASD` to apply a physical board nudge impulse; **`Space`** to jump.
+- **Mobile Shake**: Shake your phone firmly (`> 13 m/s²`) to launch the marble into a hop/bounce over holes.
